@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10251d">
+  <title>Shakti VerseX | 100 Days Challenge</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --glass: rgba(255,255,255,.10);
+      --border: rgba(255,255,255,.20);
+      --text: #f5fff9;
+      --muted: #c4d9cd;
+      --accent: #9ce6b6;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: system-ui, Arial, sans-serif;
+      background:
+        linear-gradient(rgba(4,22,16,.55),rgba(4,22,16,.78)),
+        url("https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1600&q=85")
+        center/cover fixed;
+      padding: 20px 14px 40px;
+    }
+
+    body.light {
+      --glass: rgba(255,255,255,.70);
+      --border: rgba(255,255,255,.85);
+      --text: #173126;
+      --muted: #405d4e;
+      --accent: #176d43;
+      background:
+        linear-gradient(rgba(220,245,228,.55),rgba(220,245,228,.72)),
+        url("https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1600&q=85")
+        center/cover fixed;
+    }
+
+    .app { max-width: 650px; margin: auto; }
+
+    header { text-align: center; padding: 15px 0 22px; }
+
+    .logo {
+      font-size: 13px;
+      letter-spacing: 4px;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    h1 { font-size: clamp(27px,7vw,40px); margin: 9px 0 4px; }
+    .subtitle { color: var(--muted); font-size: 14px; }
+
+    .glass {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 15px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 35px rgba(0,0,0,.16);
+    }
+
+    .clock { text-align: center; }
+    #time { font-size: clamp(35px,10vw,54px); font-weight: 800; letter-spacing: 2px; }
+    #date { color: var(--muted); margin-top: 5px; }
+
+    .section-title { font-size: 18px; font-weight: 750; margin: 0 0 14px; }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 9px;
+      text-align: center;
+    }
+
+    .count-box {
+      padding: 13px 5px;
+      background: rgba(0,0,0,.12);
+      border-radius: 14px;
+    }
+
+    .count-box strong { display: block; font-size: 27px; }
+    .count-box span { color: var(--muted); font-size: 12px; }
+
+    .progress-track {
+      height: 11px;
+      background: rgba(0,0,0,.20);
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 13px 0 8px;
+    }
+
+    #progress {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg,#65d995,#c2f6b8);
+      border-radius: 20px;
+      transition: width .3s;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .today {
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    #dayNumber { font-size: 54px; font-weight: 850; color: var(--accent); }
+    #dayStatus { color: var(--muted); margin: 3px 0 17px; }
+
+    button {
+      border: 0;
+      border-radius: 13px;
+      padding: 13px 17px;
+      font-size: 14px;
+      font-weight: 750;
+      cursor: pointer;
+      background: var(--accent);
+      color: #10251d;
+      transition: transform .15s, opacity .15s;
+    }
+
+    button:active { transform: scale(.97); }
+    button:disabled { opacity: .4; cursor: not-allowed; }
+
+    .secondary {
+      color: var(--text);
+      background: rgba(255,255,255,.14);
+      border: 1px solid var(--border);
+    }
+
+    .button-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(7,1fr);
+      gap: 7px;
+    }
+
+    .day {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(0,0,0,.15);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0;
+    }
+
+    .day.done { background: #78d99b; color: #10251d; }
+    .day.current { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .day.locked { opacity: .35; }
+
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    select {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.16);
+      color: var(--text);
+      max-width: 150px;
+    }
+
+    select option { color: #10251d; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 10px; }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <div class="logo">DISCIPLINE • CONSISTENCY • POWER</div>
+      <h1>SHAKTI VERSEX</h1>
+      <div class="subtitle">Your 100 Days Transformation Journey</div>
+    </header>
+
+    <section class="glass clock">
+      <div id="time">--:--:--</div>
+      <div id="date">Loading date...</div>
+    </section>
+
+    <section class="glass">
+      <h2 class="section-title">🌙 Next Day Countdown</h2>
+      <div class="countdown-grid">
+        <div class="count-box"><strong id="hours">00</strong><span>Hours</span></div>
+        <div class="count-box"><strong id="minutes">00</strong><span>Minutes</span></div>
+        <div class="count-box"><strong id="seconds">00</strong><span>Seconds</span></div>
+      </div>
+    </section>
+
+    <section class="glass today">
+      <div class="subtitle">YOUR CHALLENGE</div>
+      <div id="dayNumber">Day 1</div>
+      <div id="dayStatus">Your journey starts here.</div>
+      <div class="button-row">
+        <button id="completeBtn">✓ Complete Today</button>
+        <button id="undoBtn" class="secondary">Undo</button>
+      </div>
+    </section>
+
+    <section class="glass">
+      <h2 class="section-title">📊 Your Progress</h2>
+      <div class="stats">
+        <span id="completedText">0 / 100 completed</span>
+        <span id="percentText">0%</span>
+      </div>
+      <div class="progress-track"><div id="progress"></div></div>
+    </section>
+
+    <section class="glass">
+      <h2 class="section-title">🗓️ 100 Days Tracker</h2>
+      <div class="day-grid" id="dayGrid"></div>
+    </section>
+
+    <section class="glass">
+      <h2 class="section-title">⚙️ Settings</h2>
+      <div class="settings-row">
+        <span>Appearance</span>
+        <button class="secondary" id="themeBtn">☀️ Light Mode</button>
+      </div>
+      <div class="settings-row" style="margin-top:16px">
+        <span>Language</span>
+        <select id="language">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="hinglish">Hinglish</option>
+        </select>
+      </div>
+    </section>
+
+    <footer>SHAKTI VERSEX • BUILD YOUR BEST SELF</footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    const START_DATE = new Date(2026, 11, 5);
+    const TOTAL_DAYS = 100;
+    const STORAGE_KEY = "shaktiVerseX2_progress";
+
+    const $ = id => document.getElementById(id);
+
+    function getToday() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function getChallengeDay() {
+      return Math.floor((getToday() - START_DATE) / 86400000) + 1;
+    }
+
+    function loadCompleted() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(saved)
+          ? saved.filter(n => Number.isInteger(n) && n >= 1 && n <= TOTAL_DAYS)
+          : [];
+      } catch {
+        return [];
+      }
+    }
+
+    let completed = loadCompleted();
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(completed));
+    }
+
+    function updateClock() {
+      const now = new Date();
+      $("time").textContent = now.toLocaleTimeString("en-IN", {
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
+        hour12: true
+      });
+      $("date").textContent = now.toLocaleDateString("en-IN", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      });
+
+      const tomorrow = new Date(now);
+      tomorrow.setHours(24, 0, 0, 0);
+      const remaining = Math.max(0, tomorrow - now);
+
+      $("hours").textContent = String(Math.floor(remaining / 3600000)).padStart(2,"0");
+      $("minutes").textContent = String(Math.floor(remaining / 60000) % 60).padStart(2,"0");
+      $("seconds").textContent = String(Math.floor(remaining / 1000) % 60).padStart(2,"0");
+    }
+
+    function render() {
+      const day = getChallengeDay();
+      const activeDay = Math.min(Math.max(day, 1), TOTAL_DAYS);
+      const todayDone = completed.includes(activeDay);
+
+      $("dayNumber").textContent = day < 1 ? "Not Started" :
+        day > TOTAL_DAYS ? "Completed!" : "Day " + day;
+
+      $("dayStatus").textContent = day < 1
+        ? "Your challenge will begin on 5 December 2026."
+        : day > TOTAL_DAYS
+        ? "Your 100-day journey is complete!"
+        : todayDone ? "Amazing! Today's task is complete." : "One day. One step. Keep going.";
+
+      $("completeBtn").disabled = day < 1 || day > TOTAL_DAYS || todayDone;
+      $("undoBtn").disabled = !todayDone;
+
+      const count = completed.length;
+      const percent = Math.round(count / TOTAL_DAYS * 100);
+      $("completedText").textContent = count + " / 100 completed";
+      $("percentText").textContent = percent + "%";
+      $("progress").style.width = percent + "%";
+
+      $("dayGrid").innerHTML = "";
+      for (let i = 1; i <= TOTAL_DAYS; i++) {
+        const button = document.createElement("button");
+        button.className = "day";
+        button.textContent = i;
+        if (completed.includes(i)) button.classList.add("done");
+        if (i === activeDay && day >= 1 && day <= TOTAL_DAYS) button.classList.add("current");
+        if (i > day) {
+          button.classList.add("locked");
+          button.disabled = true;
+          button.title = "This day is locked";
+        } else {
+          button.title = completed.includes(i) ? "Completed" : "Day " + i;
+          button.addEventListener("click", () => {
+            if (completed.includes(i)) {
+              completed = completed.filter(n => n !== i);
+            } else {
+              completed.push(i);
+            }
+            save();
+            render();
+          });
+        }
+        $("dayGrid").appendChild(button);
+      }
+    }
+
+    $("completeBtn").addEventListener("click", () => {
+      const day = getChallengeDay();
+      if (day >= 1 && day <= TOTAL_DAYS && !completed.includes(day)) {
+        completed.push(day);
+        save();
+        render();
+      }
+    });
+
+    $("undoBtn").addEventListener("click", () => {
+      const day = getChallengeDay();
+      completed = completed.filter(n => n !== day);
+      save();
+      render();
+    });
+
+    $("themeBtn").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      const isLight = document.body.classList.contains("light");
+      $("themeBtn").textContent = isLight ? "🌙 Dark Mode" : "☀️ Light Mode";
+      localStorage.setItem("shaktiVerseX2_theme", isLight ? "light" : "dark");
+    });
+
+    if (localStorage.getItem("shaktiVerseX2_theme") === "light") {
+      document.body.classList.add("light");
+      $("themeBtn").textContent = "🌙 Dark Mode";
+    }
+
+    $("language").addEventListener("change", event => {
+      const language = event.target.value;
+      if (language === "hi") {
+        $("dayStatus").textContent = "अपनी यात्रा जारी रखो। हर दिन एक नई शुरुआत है।";
+      } else if (language === "hinglish") {
+        $("dayStatus").textContent = "Roz thoda behtar bano. Keep going!";
+      } else {
+        $("dayStatus").textContent = "One day. One step. Keep going.";
+      }
+    });
+
+    updateClock();
+    render();
+    setInterval(updateClock, 1000);
+    setInterval(render, 60000);
+  </script>
+</body>
+</html>
